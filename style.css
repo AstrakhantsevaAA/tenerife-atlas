@@ -146,3 +146,23 @@ html{scroll-behavior:smooth;scroll-padding-top:18px}
 @media(max-width:390px){.activities-grid{grid-template-columns:1fr}}
 
 .activities-header p:first-letter{text-transform:uppercase}.activity-highlight.activity-highlight-muted{background:linear-gradient(110deg,#352c27,#1b2b36);border-color:#5e4d38}.activity-highlight-muted .activity-highlight-icon{background:#5b4330;color:#ffcf91}.activity-highlight-muted strong{color:#ffdcab}.activity-evidence{color:#bacbd6;font-size:12.5px;line-height:1.45;margin:0 0 3px}
+
+/* Expanded daily marine outlook and trail comparison */
+@media(min-width:1450px){.activities-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:1101px) and (max-width:1449px){.activities-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.outlook-panel{margin-top:12px;border:1px solid var(--line);border-radius:11px;background:#142536;overflow:hidden}
+.outlook-panel summary{cursor:pointer;padding:13px 15px;font-size:15px;font-weight:650;color:var(--text);list-style:revert}
+.outlook-panel summary small{float:right;color:var(--muted);font-size:13px;font-weight:400;margin-left:10px}
+.outlook-panel[open] summary{border-bottom:1px solid var(--line)}
+.outlook-content{padding:10px 14px 14px}
+.outlook-note{color:#b4c8d3;font-size:13px;line-height:1.55;margin:0 0 10px}
+.outlook-row{display:grid;grid-template-columns:minmax(125px,1fr) minmax(180px,1.35fr) minmax(235px,2fr);gap:10px;border-top:1px solid #2b4051;padding:10px 0;align-items:start}
+.outlook-place,.outlook-condition,.outlook-metrics{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.outlook-place strong{font-size:15px;color:#e3edf3;line-height:1.3}
+.outlook-place small,.outlook-condition small,.outlook-metrics{color:#a7bfce;font-size:13px;line-height:1.45}
+.outlook-metrics span{color:#c4d6e0;overflow-wrap:anywhere}
+.sea-risk{display:inline-block;border-radius:6px;padding:5px 8px;font-size:13px;font-weight:700;line-height:1.2}
+.sea-risk.high{color:#ffd2d4;background:#67383f}.sea-risk.elevated{color:#ffcf9b;background:#58402f}.sea-risk.calmer{color:#a2e8ce;background:#234c47}.sea-risk.unknown{color:#b5c5d3;background:#293949}
+.trail-link{color:#a9eee3;font-size:13px}.hiking-row .activity-details{margin:3px 0 0}
+.sea-components{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0;color:#a7bfce;font-size:12px}.sea-components>div{display:flex;flex-direction:column;gap:4px}.sea-components strong{font-size:13px;color:var(--text)}
+@media(max-width:760px){.outlook-row{grid-template-columns:1fr 1fr;gap:8px}.outlook-metrics{grid-column:1/-1}.outlook-panel summary small{float:none;display:block;margin:4px 0 0 20px}.outlook-panel summary{padding:12px}.outlook-place strong{font-size:14px}.outlook-content{padding:10px}}
