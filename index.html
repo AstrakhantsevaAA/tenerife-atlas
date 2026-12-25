@@ -4,13 +4,25 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Погодная карта Тенерифе: калима, ветер, дождь, волны, прогноз.">
 <title>Tenerife Atlas — Погода и калима</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="topbar"><div class="brand"><div class="brandmark"><span></span></div><div><strong>TENERIFE<span class="brand-light"> ATLAS</span></strong><small>Погодная обсерватория</small></div></div><div class="top-actions"><span class="time-label" id="clock">Канарское время</span><button class="refresh" id="refresh" aria-label="Обновить данные">↻ <span>Обновить</span></button></div></header>
 <main>
 <section class="intro"><div><div class="eyebrow">КАНАРСКИЕ ОСТРОВА · ИСПАНИЯ</div><h1>Погода на Тенерифе</h1><p>Калима, ветер и море — в одной карте.</p><div class="quick-links"><a class="synoptic-jump" href="#satellite-live">Спутниковая лента Meteosat</a><a class="synoptic-jump" href="#synoptic">Синоптическая карта</a></div></div><div class="source-status" id="status"><i></i><span>Загрузка прогноза…</span></div></section>
 <div class="alert" id="weatherAlert"><div class="alert-icon">!</div><div><strong>Официальные предупреждения</strong><p id="alertText">Проверяйте актуальные предупреждения AEMET перед поездкой, выходом в горы или в море.</p></div><a href="https://www.aemet.es/es/eltiempo/prediccion/avisos" target="_blank" rel="noopener">AEMET ↗</a></div>
+<section class="activities-card forecast-card" id="todayActivities" aria-labelledby="activitiesTitle">
+  <div class="activities-header">
+    <div><h2 id="activitiesTitle">Чем заняться сегодня</h2><p id="activitiesDate">Сегодня · Тенерифе</p></div>
+    <a class="activity-alert-link" href="https://www.aemet.es/es/eltiempo/prediccion/avisos" target="_blank" rel="noopener">Проверить предупреждения AEMET</a>
+  </div>
+  <div class="activity-highlight" id="activitiesHighlight" role="status" aria-live="polite">
+    <span class="activity-highlight-icon" aria-hidden="true">✦</span>
+    <div><strong id="activitiesHeadline">Загрузка прогноза по острову…</strong><p id="activitiesSubtitle">Сравниваем ветер, волны, осадки и качество воздуха.</p></div>
+  </div>
+  <div id="activitiesGrid" class="activities-grid" aria-live="off"><p class="activity-loading">Подбор появится после загрузки данных.</p></div>
+  <div class="activities-foot"><p>Часы — местное время Канар. Подбор основан на свежих почасовых моделях Open-Meteo / CAMS и консервативных фильтрах, не на наблюдениях пляжа или тропы. Это не оценка безопасности. Официальные предупреждения, закрытия, приливы и флаги автоматически не проверяются.</p><div><a href="https://www.tenerifeon.es/en/" target="_blank" rel="noopener">Тропы и ограничения · Tenerife ON</a><a href="https://www.tenerife.es/fenomenos-meteorologicos-adversos" target="_blank" rel="noopener">Морские и погодные риски · Cabildo</a></div></div>
+</section>
 <div class="workspace">
 <section class="map-card">
 <div class="map-header"><div><div class="eyebrow">ИНТЕРАКТИВНАЯ КАРТА</div><h2 id="mapTitle">Калима · минеральная пыль</h2></div><div class="region-control"><button id="island" class="selected">Тенерифе</button><button id="canaries">Канары</button></div></div>
@@ -111,5 +123,5 @@
 <section class="forecast-card daily-card"><div class="section-top"><div><div class="eyebrow">ПРОГНОЗ НА НЕДЕЛЮ</div><h2>День за днём</h2></div><span id="dailyLocation"></span></div><div class="daily-table" id="daily"></div></section>
 <section class="forecast-card sources"><div><h2>Проверенные источники</h2><p>Погодные модели дополняют, но не заменяют наблюдения и официальные предупреждения.</p></div><div class="source-grid"><a href="https://www.aemet.es/es/eltiempo/prediccion/avisos" target="_blank" rel="noopener"><b>AEMET</b><span>Предупреждения · официальные</span><span>↗</span></a><a href="https://www.aemet.es/es/eltiempo/observacion/radar?p=LPA" target="_blank" rel="noopener"><b>Радар Канар</b><span>Фактические осадки · AEMET</span><span>↗</span></a><a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener"><b>Copernicus CAMS</b><span>Калима и качество воздуха</span><span>↗</span></a><a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener"><b>Open-Meteo</b><span>Погодные и морские модели</span><span>↗</span></a></div></section>
 <footer>Значения на локальной карте — модельные прогнозы. Спутник и радар в синоптическом разделе показывают наблюдения. Слой калимы интерполирует точки CAMS в видимой области. На больших масштабах шаг выборки увеличивается; это модельный прогноз, а не локальные измерения. Прогноз волн не учитывает конкретный пляж. · Часовой пояс Atlantic/Canary</footer>
-</main><script src="air-grid.js?v=1"></script><script src="app.js?v=5"></script><script src="synoptic.js?v=1"></script><script src="satellite.js?v=1"></script>
+</main><script src="air-grid.js?v=1"></script><script src="activities.js?v=2"></script><script src="app.js?v=6"></script><script src="synoptic.js?v=1"></script><script src="satellite.js?v=1"></script>
 </body></html>

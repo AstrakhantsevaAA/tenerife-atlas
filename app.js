@@ -18,7 +18,8 @@ const cities=[
  {name:'Гран-Канария',lat:28.12,lon:-15.43,sub:'Лас-Пальмас · Гран-Канария',other:true},
  {name:'Фуэртевентура',lat:28.50,lon:-13.86,sub:'Пуэрто-дель-Росарио',other:true},
  {name:'Лансароте',lat:28.96,lon:-13.55,sub:'Арресифе · Лансароте',other:true},
- {name:'Эль-Йерро',lat:27.81,lon:-17.92,sub:'Вальверде · Эль-Йерро',other:true}
+ {name:'Эль-Йерро',lat:27.81,lon:-17.92,sub:'Вальверде · Эль-Йерро',other:true},
+ {name:'Лас-Каньядас',lat:28.224,lon:-16.627,sub:'Нацпарк Тейде · плато около 2 150 м',elevation:2152}
 ];
 const seas=[
  {name:'Запад Тенерифе',lat:28.22,lon:-16.92},{name:'Юг Тенерифе',lat:27.96,lon:-16.73},{name:'Эль-Медано',lat:27.99,lon:-16.46},{name:'Восток Тенерифе',lat:28.32,lon:-16.3},{name:'Север Тенерифе',lat:28.51,lon:-16.58},{name:'Северо-восток Тенерифе',lat:28.62,lon:-16.15},
@@ -238,18 +239,30 @@ function drawChart(){const mode=chartModes.find(m=>m.id===state.chart);document.
  canvas.onclick=e=>{const r=canvas.getBoundingClientRect();setHour(Math.round((e.clientX-r.left-margin.l)/cw*72))};
 }
 function renderAll(){renderPanel();queueMap();drawChart()}
+function renderActivities(){
+  if(!window.atlasActivities)return;
+  window.atlasActivities.render({data:state.data,loaded:state.loaded,cities,seas,loading:state.loading,now:Date.now()},(city,start)=>{
+    const i=cities.findIndex(p=>p.name===city);if(i<0)return;
+    $('citySelect').value=String(i);$('citySelect').dispatchEvent(new Event('change'));
+    setHour(Math.max(0,Math.round((start-state.base)/3600)));
+    $('map').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+  });
+}
 const api={
- weather:{url:'https://api.open-meteo.com/v1/forecast',points:cities,params:{hourly:'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max',forecast_days:'7',timezone:'Atlantic/Canary',wind_speed_unit:'kmh'}},
+ weather:{url:'https://api.open-meteo.com/v1/forecast',points:cities,params:{hourly:'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day,visibility,snow_depth',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max',forecast_days:'7',timezone:'Atlantic/Canary',wind_speed_unit:'kmh'}},
  air:{url:'https://air-quality-api.open-meteo.com/v1/air-quality',points:airPoints,params:{hourly:'dust,pm10,pm2_5',domains:'cams_global',forecast_days:'5',timezone:'Atlantic/Canary'}},
  marine:{url:'https://marine-api.open-meteo.com/v1/marine',points:seas,params:{hourly:'wave_height,wave_period,wave_direction',forecast_days:'5',timezone:'Atlantic/Canary',cell_selection:'sea'}}
 };
-async function fetchKind(kind,force){const spec=api[kind],cacheKey=(kind==='air'?'atlas-v3-city-':'atlas-v2-')+kind;let cached=null;try{cached=JSON.parse(localStorage.getItem(cacheKey)||'null')}catch{}if(cached?.data?.length===spec.points.length){state.data[kind]=cached.data;state.loaded[kind]=cached.time;if(!force&&Date.now()-cached.time<30*60*1000)return}
+async function fetchKind(kind,force){const spec=api[kind],cacheKey=(kind==='air'?'atlas-v4-city-':kind==='weather'?'atlas-v4-activities-':'atlas-v2-')+kind;let cached=null;try{cached=JSON.parse(localStorage.getItem(cacheKey)||'null')}catch{}if(cached?.data?.length===spec.points.length){state.data[kind]=cached.data;state.loaded[kind]=cached.time;if(!force&&Date.now()-cached.time<30*60*1000)return}
  const params=new URLSearchParams({...spec.params,timeformat:'unixtime',latitude:spec.points.map(p=>p.lat).join(','),longitude:spec.points.map(p=>p.lon).join(',')});
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
  try{const response=await fetch(spec.url+'?'+params,{signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);const json=await response.json(),data=Array.isArray(json)?json:[json];if(data.length!==spec.points.length||data.some(x=>!x.hourly?.time?.length))throw Error('Incomplete forecast');state.data[kind]=data;state.loaded[kind]=Date.now();try{localStorage.setItem(cacheKey,JSON.stringify({time:state.loaded[kind],data}))}catch{} }catch(err){console.warn(kind,err.message)}finally{clearTimeout(timeout)}}
-async function load(force=false){if(state.loading)return;state.loading=true;$('refresh').disabled=true;$('status').classList.remove('ok');$('status').querySelector('span').textContent='Загрузка прогноза…';state.base=Math.floor(Date.now()/3600000)*3600;if(force)refreshAirField();renderAll();await Promise.all(Object.keys(api).map(async kind=>{await fetchKind(kind,force);renderAll()}));state.loading=false;$('refresh').disabled=false;const keys=Object.keys(state.data),stale=keys.some(k=>Date.now()-state.loaded[k]>60*60*1000);if(keys.length===3&&!stale){$('status').classList.add('ok');$('status').querySelector('span').textContent='Данные загружены · '+time.format(new Date(Math.min(...Object.values(state.loaded))))}else{$('status').querySelector('span').textContent=keys.length?(stale?'Сохранённые данные · возможна задержка':'Часть прогнозов недоступна'):'Не удалось загрузить данные · повторите';}
- renderAll()}
+async function load(force=false){if(state.loading)return;state.loading=true;$('refresh').disabled=true;$('status').classList.remove('ok');$('status').querySelector('span').textContent='Загрузка прогноза…';state.base=Math.floor(Date.now()/3600000)*3600;if(force)refreshAirField();renderAll();renderActivities();await Promise.all(Object.keys(api).map(async kind=>{await fetchKind(kind,force);renderAll();renderActivities()}));state.loading=false;$('refresh').disabled=false;const keys=Object.keys(state.data),stale=keys.some(k=>Date.now()-state.loaded[k]>60*60*1000);if(keys.length===3&&!stale){$('status').classList.add('ok');$('status').querySelector('span').textContent='Данные загружены · '+time.format(new Date(Math.min(...Object.values(state.loaded))))}else{$('status').querySelector('span').textContent=keys.length?(stale?'Сохранённые данные · возможна задержка':'Часть прогнозов недоступна'):'Не удалось загрузить данные · повторите';}
+ renderAll();renderActivities()}
 $('refresh').onclick=()=>load(true);
 new ResizeObserver(()=>{queueMap();drawChart()}).observe($('map'));
 new ResizeObserver(()=>drawChart()).observe($('chart'));
 switchLayer('dust');load();
+setInterval(renderActivities,60000);
+setInterval(()=>{if(!document.hidden)load(false)},30*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderActivities();if(Object.keys(api).some(k=>!state.loaded[k]||Date.now()-state.loaded[k]>=30*60*1000))load(false)}});
