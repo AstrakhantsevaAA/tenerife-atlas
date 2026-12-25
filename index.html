@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Погодная карта Тенерифе: калима, ветер, дождь, волны, прогноз.">
+<title>Tenerife Atlas — Погода и калима</title>
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<header class="topbar"><div class="brand"><div class="brandmark"><span></span></div><div><strong>TENERIFE<span class="brand-light"> ATLAS</span></strong><small>Погодная обсерватория</small></div></div><div class="top-actions"><span class="time-label" id="clock">Канарское время</span><button class="refresh" id="refresh" aria-label="Обновить данные">↻ <span>Обновить</span></button></div></header>
+<main>
+<section class="intro"><div><div class="eyebrow">КАНАРСКИЕ ОСТРОВА · ИСПАНИЯ</div><h1>Погода на Тенерифе</h1><p>Калима, ветер и море — в одной карте.</p><div class="quick-links"><a class="synoptic-jump" href="#satellite-live">Спутниковая лента Meteosat</a><a class="synoptic-jump" href="#synoptic">Синоптическая карта</a></div></div><div class="source-status" id="status"><i></i><span>Загрузка прогноза…</span></div></section>
+<div class="alert" id="weatherAlert"><div class="alert-icon">!</div><div><strong>Официальные предупреждения</strong><p id="alertText">Проверяйте актуальные предупреждения AEMET перед поездкой, выходом в горы или в море.</p></div><a href="https://www.aemet.es/es/eltiempo/prediccion/avisos" target="_blank" rel="noopener">AEMET ↗</a></div>
+<div class="workspace">
+<section class="map-card">
+<div class="map-header"><div><div class="eyebrow">ИНТЕРАКТИВНАЯ КАРТА</div><h2 id="mapTitle">Калима · минеральная пыль</h2></div><div class="region-control"><button id="island" class="selected">Тенерифе</button><button id="canaries">Канары</button></div></div>
+<div id="layerBar" class="layers" aria-label="Слои карты"></div>
+<details class="basemap-config" id="basemapConfig">
+ <summary>Подложка карты <span id="basemapProvider">OpenStreetMap · без ключа</span></summary>
+ <div class="basemap-settings"><label for="cartoKey">Бесплатный CARTO Basemaps API key</label><div class="key-row"><input id="cartoKey" type="password" placeholder="Вставь ключ CARTO" autocomplete="off" spellcheck="false"><button id="cartoSave" type="button">Сохранить</button><button id="cartoClear" type="button">Удалить</button></div><p>Ключ сохраняется только в этом браузере и используется для запросов к CARTO. Без ключа работает подложка OpenStreetMap.</p><a href="https://www.carto.com/basemaps/apikey/index.html" target="_blank" rel="noopener">Получить бесплатный ключ CARTO</a><div id="cartoMessage" role="status"></div></div>
+</details>
+<div class="map" id="map">
+<canvas id="fallbackMap"></canvas><div id="tiles"></div><canvas id="heat"></canvas><div id="markers"></div>
+<div class="map-top"><div class="layer-meta" id="layerMeta">Модельный прогноз CAMS</div><div class="zoom"><button id="zoomIn" aria-label="Приблизить">+</button><button id="zoomOut" aria-label="Отдалить">−</button><button id="homeMap" aria-label="Сбросить положение">⌖</button></div></div>
+<div class="map-bottom"><div class="legend"><div id="legendTitle">Концентрация пыли, мкг/м³</div><div class="gradient" id="gradient"></div><div id="legendTicks" class="ticks"></div></div><div id="mapAttribution" class="attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a><span id="cartoAttribution" hidden> · © CARTO</span></div></div>
+<div id="mapLoading" class="map-loading">Получаем данные карты…</div>
+</div>
+<div class="timeline"><div class="timeline-heading"><button id="play" class="play" aria-label="Запустить анимацию">▶</button><div><strong id="forecastTime">Сейчас</strong><small id="forecastDate">Местное время</small></div><button id="now" class="now">Сейчас</button><select id="jump" aria-label="Перейти ко дню"><option value="0">Сегодня</option><option value="24">+24 часа</option><option value="48">+48 часов</option><option value="72">+72 часа</option></select></div><input type="range" id="timeSlider" min="0" max="72" value="0" aria-label="Час прогноза"><div class="timeline-labels"><span>Сейчас</span><span>+24 ч</span><span>+48 ч</span><span>+72 ч</span></div></div>
+</section>
+<aside class="location-card"><div class="location-head"><div class="eyebrow">ПРОГНОЗ ПО РАЙОНАМ</div><label class="sr-only" for="citySelect">Выберите район</label><select id="citySelect"></select><p id="citySub">Юго-западное побережье</p></div><div class="weather-main"><div id="weatherIcon" class="weather-icon">☀</div><div><div id="temp" class="temperature">—<span>°C</span></div><div id="weatherDescription" class="condition">Загрузка прогноза</div></div><div id="feels" class="feels">Ощущается —</div></div><div class="metric-grid" id="metrics"></div><div class="air-block"><div class="air-head"><div><div class="eyebrow">КАЧЕСТВО ВОЗДУХА</div><h3 id="airTitle">Калима</h3></div><span id="airLabel">Нет данных</span></div><div class="air-number"><strong id="pm10">—</strong><span>мкг/м³ PM10</span></div><div class="air-scale"><i id="airPointer"></i></div><div class="scale-labels"><span>0</span><span>50</span><span>100</span><span>200+</span></div><div class="air-secondary"><div>Пыль <b id="dust">—</b></div><div>PM2.5 <b id="pm25">—</b></div></div><p id="airNote">Модель CAMS, не показания станции.</p></div><div class="sea-block"><div class="eyebrow">МОРЕ · БЛИЖАЙШАЯ ТОЧКА</div><div class="sea-values"><div><strong id="wave">—</strong><span>Высота волн</span></div><div><strong id="period">—</strong><span>Период</span></div><div><strong id="waveDir">—</strong><span>Направление</span></div></div><small id="seaPoint">Прогноз открытого моря</small></div></aside>
+</div>
+<section class="forecast-card satellite-card" id="satellite-live" aria-labelledby="satelliteTitle">
+  <div class="satellite-header">
+    <div><div class="eyebrow">METEOSAT · EUMETSAT</div><h2 id="satelliteTitle">Спутниковая лента калимы</h2><p>Реальные снимки облаков и сахарской пыли над Канарскими островами и побережьем Африки.</p></div>
+    <div class="satellite-status" id="satStatus" role="status">Ожидаем спутниковые данные</div>
+  </div>
+  <div class="satellite-controls">
+    <div class="satellite-modes" role="group" aria-label="Тип спутникового изображения">
+      <button class="layer active" data-sat-mode="colour" aria-pressed="true" type="button">◉ Естественные цвета</button>
+      <button class="layer" data-sat-mode="dust" aria-pressed="false" type="button">≋ Пыль RGB</button>
+      <button class="layer" data-sat-mode="infrared" aria-pressed="false" type="button">◒ Инфракрасный</button>
+    </div>
+    <div class="region-control sat-regions" role="group" aria-label="Область спутниковой карты">
+      <button data-sat-region="island" type="button">Тенерифе</button>
+      <button data-sat-region="canaries" class="selected" type="button" aria-pressed="true">Канары + Сахара</button>
+      <button data-sat-region="atlantic" type="button">Атлантика</button>
+    </div>
+  </div>
+  <div class="satellite-stage">
+    <div id="satViewport" class="satellite-viewport">
+      <div id="satImageHost" class="satellite-image"></div>
+      <img id="satBoundary" class="sat-boundary" alt="" hidden>
+      <div id="satTenerife" class="sat-marker" hidden><span></span>Тенерифе</div>
+      <div id="satFrameLabel" class="sat-frame-label">Meteosat FCI</div>
+      <div id="satPlaceholder" class="sat-placeholder">Загрузка последних снимков EUMETSAT…</div>
+      <div class="sat-credit">© EUMETSAT <span id="satNasaCredit">· NASA</span></div>
+    </div>
+    <div class="satellite-side">
+      <div class="eyebrow">НАБЛЮДЕНИЯ ИЗ КОСМОСА</div><h3 id="satModeTitle">GeoColour RGB</h3><p id="satModeDescription">Дневные цвета близки к естественным. Ночью комбинируются инфракрасные данные и статический фон NASA.</p>
+      <div class="satellite-facts"><div><small>Последний кадр</small><strong id="satLastTime">—</strong></div><div><small>Кадров в ленте</small><strong id="satFrameCount">—</strong></div></div>
+      <p class="sat-note">Снимки поступают с задержкой. Пыль RGB помогает отличать пылевые облака, но не измеряет PM10 на земле.</p>
+      <a id="satOfficial" href="https://view.eumetsat.int/productviewer/productDetails/mtg_fd%3Argb_geocolour?v=default" target="_blank" rel="noopener">Открыть EUMETView</a>
+      <a href="https://www.aemet.es/es/eltiempo/observacion/satelite/visible" target="_blank" rel="noopener">Спутник AEMET</a>
+    </div>
+  </div>
+  <div class="satellite-timeline">
+    <div class="satellite-timeline-main">
+      <button class="play" id="satPlay" disabled type="button" aria-label="Воспроизвести спутниковую ленту">▶</button>
+      <div class="sat-time"><strong id="satTime">Последний доступный кадр</strong><small id="satTimeHint">Местное время Канарских островов</small></div>
+      <div class="satellite-actions"><label for="satWindow" class="sr-only">Длительность ленты</label><select id="satWindow"><option value="1">1 час</option><option value="3" selected>3 часа</option><option value="6">6 часов</option></select><button id="satLatest" type="button">Последний</button><button id="satRefresh" type="button">↻ Обновить</button></div>
+    </div>
+    <input id="satSlider" type="range" min="0" max="0" value="0" disabled aria-label="Время спутникового снимка">
+    <div class="satellite-ticks"><span id="satStart">Ранее</span><span id="satEnd">Последний кадр</span></div>
+    <span class="sat-auto-note">Проверка новых изображений каждые 10 минут, пока приложение открыто. Это последовательность спутниковых снимков, а не видео в прямом эфире.</span>
+  </div>
+</section>
+<section id="synoptic" class="forecast-card synoptic-card" aria-labelledby="synopticTitle">
+  <div class="synoptic-header">
+    <div><div class="eyebrow">СПУТНИК И СИНОПТИКА</div><h2 id="synopticTitle">Атмосферные потоки и циклоны</h2><p>Куда движется ветер, как меняется давление и откуда приближаются облачные системы.</p></div>
+    <div class="region-control synoptic-regions" role="group" aria-label="Область синоптической карты">
+      <button type="button" class="selected" data-synoptic-region="island" aria-pressed="true">Тенерифе</button>
+      <button type="button" data-synoptic-region="canaries" aria-pressed="false">Канары</button>
+      <button type="button" data-synoptic-region="atlantic" aria-pressed="false">Атлантика</button>
+    </div>
+  </div>
+  <div class="synoptic-toolbar">
+    <div class="synoptic-layers" role="group" aria-label="Синоптические слои">
+      <button type="button" class="layer active" data-synoptic-layer="wind" aria-pressed="true"><span class="symbol">≀</span> Ветер</button>
+      <button type="button" class="layer" data-synoptic-layer="pressure" aria-pressed="false"><span class="symbol">◎</span> Давление</button>
+      <button type="button" class="layer" data-synoptic-layer="gust" aria-pressed="false"><span class="symbol">ϟ</span> Порывы</button>
+      <button type="button" class="layer" data-synoptic-layer="satellite" aria-pressed="false"><span class="symbol">◉</span> Спутник</button>
+      <button type="button" class="layer" data-synoptic-layer="radar" aria-pressed="false"><span class="symbol">◌</span> Радар</button>
+      <button type="button" class="layer" data-synoptic-layer="rain" aria-pressed="false"><span class="symbol">☂</span> Осадки</button>
+    </div>
+    <label class="isoline-toggle" id="isolineControl"><input type="checkbox" id="isolineToggle" checked> Изобары</label>
+  </div>
+  <div id="synopticInfo" class="synoptic-info" aria-live="polite">
+    <span class="synoptic-type" id="synopticType">ПРОГНОЗ · ECMWF</span>
+    <span id="synopticDescription">Цвет — скорость ветра, частицы движутся по его направлению. Изобары соединяют точки равного давления.</span>
+  </div>
+  <div class="synoptic-map" id="synopticMap">
+    <iframe id="synopticFrame" title="Интерактивная карта ветра Windy" src="https://embed.windy.com/embed.html?type=map&amp;location=coordinates&amp;metricRain=mm&amp;metricTemp=%C2%B0C&amp;metricWind=km%2Fh&amp;zoom=9&amp;overlay=wind&amp;product=ecmwf&amp;level=surface&amp;lat=28.30&amp;lon=-16.52&amp;pressure=true&amp;calendar=now" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </div>
+  <div class="synoptic-footer">
+    <div><b>Windy.com</b> · <span id="synopticSource">ECMWF, модельный прогноз</span><p id="synopticTimeNote">Используйте собственную временную шкалу Windy. Она не синхронизирована с прогнозом выше.</p></div>
+    <div class="synoptic-links"><a id="synopticOfficial" href="https://embed.windy.com/embed.html?type=map&amp;location=coordinates&amp;metricRain=mm&amp;metricTemp=%C2%B0C&amp;metricWind=km%2Fh&amp;zoom=9&amp;overlay=wind&amp;product=ecmwf&amp;level=surface&amp;lat=28.30&amp;lon=-16.52&amp;pressure=true&amp;calendar=now" target="_blank" rel="noopener">Открыть карту отдельно</a><button type="button" id="synopticFullscreen">⛶ На весь экран</button></div>
+  </div>
+  <div class="synoptic-observations"><a href="https://www.aemet.es/es/eltiempo/observacion/satelite/infra" target="_blank" rel="noopener">Спутник Meteosat · AEMET</a><a href="https://www.aemet.es/es/eltiempo/observacion/radar?p=LPA" target="_blank" rel="noopener">Радар Канарских островов · AEMET</a><a href="https://www.aemet.es/es/eltiempo/prediccion/avisos" target="_blank" rel="noopener">Официальные предупреждения</a></div>
+</section>
+<section class="forecast-card"><div class="section-top"><div><div class="eyebrow">ДИНАМИКА ПРОГНОЗА</div><h2>Следующие 72 часа</h2></div><div class="chart-tabs" id="chartTabs"></div></div><div id="chartSummary" class="chart-summary"></div><div class="chart-wrap"><canvas id="chart" role="img" aria-label="График прогноза"></canvas><div id="chartEmpty">Ожидаем данные прогноза</div></div></section>
+<section class="forecast-card daily-card"><div class="section-top"><div><div class="eyebrow">ПРОГНОЗ НА НЕДЕЛЮ</div><h2>День за днём</h2></div><span id="dailyLocation"></span></div><div class="daily-table" id="daily"></div></section>
+<section class="forecast-card sources"><div><h2>Проверенные источники</h2><p>Погодные модели дополняют, но не заменяют наблюдения и официальные предупреждения.</p></div><div class="source-grid"><a href="https://www.aemet.es/es/eltiempo/prediccion/avisos" target="_blank" rel="noopener"><b>AEMET</b><span>Предупреждения · официальные</span><span>↗</span></a><a href="https://www.aemet.es/es/eltiempo/observacion/radar?p=LPA" target="_blank" rel="noopener"><b>Радар Канар</b><span>Фактические осадки · AEMET</span><span>↗</span></a><a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener"><b>Copernicus CAMS</b><span>Калима и качество воздуха</span><span>↗</span></a><a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener"><b>Open-Meteo</b><span>Погодные и морские модели</span><span>↗</span></a></div></section>
+<footer>Значения на локальной карте — модельные прогнозы. Спутник и радар в синоптическом разделе показывают наблюдения. Слой калимы интерполирует точки CAMS в видимой области. На больших масштабах шаг выборки увеличивается; это модельный прогноз, а не локальные измерения. Прогноз волн не учитывает конкретный пляж. · Часовой пояс Atlantic/Canary</footer>
+</main><script src="air-grid.js?v=1"></script><script src="app.js?v=5"></script><script src="synoptic.js?v=1"></script><script src="satellite.js?v=1"></script>
+</body></html>
